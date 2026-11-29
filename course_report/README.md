@@ -55,13 +55,13 @@ Task的监督模式产生完整、有标签的日期；预训练模式包含完�
 
 ### 3.3 Model：多模态编码、对比学习与压力分类
 
-[WearableStressModel](../pyhealth/models/wearable_stress.py)继承BaseModel，包含sensor Transformer、context残差编码器、融合与投影层、压力分类头。监督阶段返回预测概率，并在提供标签时计算分类loss；预训练阶段对齐多模态表示与外部文字embedding，计算对比loss。模型还实现了冻结probe、fine-tune和checkpoint保存恢复。
+[WearableCLSP](https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/pyhealth/models/wearable_clsp.py)继承BaseModel，包含sensor Transformer、context残差编码器、融合与投影层、压力分类头。监督阶段返回预测概率，并在提供标签时计算分类loss；预训练阶段对齐多模态表示与外部文字embedding，计算对比loss。模型还实现了冻结probe、fine-tune和checkpoint保存恢复。
 
 我们的模型贡献对应论文的多模态文字对齐方法。Transformer、残差网络和BERT是组成模块；贡献在于将其组合、训练目标与阶段行为接入PyHealth。原算法归于论文作者，作者代码曾作为行为参考。复现中发现的soft-target梯度差异已被修正：默认reference保留目标梯度，stop_gradient与one_hot作为明确对照；loss、梯度和旧checkpoint行为都有对应测试。该修正限于目标梯度，其他预处理和协议差异仍保留在结果解释中。
 
 ### 3.4 完整训练与评估
 
-[完整example](../examples/wearable/lifesnaps_stressdetection_wearable_stress.py)实现了原始数据→事件→Task样本→参与者划分→训练集预处理→真实文字/BERT配对→对比预训练→冻结probe→fine-tune→留出评估。分类checkpoint由验证集指标选择，保存恢复后的预测经过一致性检查。监督基线使用相同的多模态结构，从头学习压力分类。
+[完整example](https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/wearable/lifesnaps_stressdetection_wearable_clsp.py)实现了原始数据→事件→Task样本→参与者划分→训练集预处理→真实文字/BERT配对→对比预训练→冻结probe→fine-tune→留出评估。分类checkpoint由验证集指标选择，保存恢复后的预测经过一致性检查。监督基线使用相同的多模态结构，从头学习压力分类。
 
 这条流程已经在真实LifeSnaps数据上运行，相关目标和文字控制共完成15次CLSP训练。合成示例则提供无真实数据或BERT下载的短流程验证，其随机文字向量只用于检查软件链路。另一个[MLP example](../examples/wearable/lifesnaps_stressdetection_mlp.py)使用现有PyHealth MLP完成15次特征与Task配置实验，直接检验新Dataset/Task在已有模型中的可用性。
 
