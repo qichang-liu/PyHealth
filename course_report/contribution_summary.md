@@ -1,6 +1,6 @@
 # Dataset + Task + Model：项目成果与评分维度
 
-作者：Xiangwen Wang、Qichang Liu · 更新：2026-11-26
+作者：Xiangwen Wang、Qichang Liu · 更新：2026-11-28
 
 **最终选择：Option 4，Dataset + Task + Model（Full Pipeline）。** LifeSnaps是PyHealth贡献的数据集，PMData用于独立研究复现。核心贡献包含数据加载、任务定义、模型、端到端训练评估、文档测试与实际消融。以下配分是rubric中的项目权重，不是已经获得的分数。
 
@@ -15,10 +15,10 @@
 | Dataset实现 | LifeSnapsDataset继承BaseDataset；原始CSV准备、完整日/去重/缺失处理；YAML定义小时及每日事件 | 实际数据得到71人、5,850完整日、228标签日；合成测试核验读取、事件和异常路径 |
 | Task实现 | StressDetectionLifeSnaps继承BaseTask；participant-day样本；5×24 sensor、22维context和二分类标签；无标签预训练模式 | 监督3样本、预训练4完整日的fixture结果符合预期；STAI未进入输入 |
 | Model实现 | WearableCLSP继承BaseModel；双分支编码、融合、对比目标和分类；probe/fine-tune/checkpoint | 形状、梯度、冻结行为、目标公式和保存恢复通过测试；完整真实训练已执行 |
-| 文档与类型 | Google-style参数/返回/异常说明、类级使用示例、方法类型标注 | Dataset三个方法的参数和返回标注已核对；组件API文档提供输入输出说明 |
+| 文档与类型 | Google-style参数/返回/异常说明、类级使用示例、方法类型标注 | Dataset方法的参数和返回标注已核对；组件API文档提供输入输出说明 |
 | 代码质量 | 模块职责分离；snake_case/PascalCase；针对性Ruff lint/format | 已有贡献代码检查记录；Dataset行长和命名复查通过，最长87字符 |
 
-错误处理覆盖未知非空STAI类别和无完整日等情况。缺文件、坏列仍主要使用pandas底层异常；全量静态类型检查、所有输入边界与所有运行环境不在已有验收结论之内。
+错误处理覆盖未知非空STAI类别和无完整日等情况。缺文件、空CSV及缺列均有明确错误信息，并通过9种组合测试；全量静态类型检查、所有输入边界与所有运行环境不在已有验收结论之内。
 
 ## 2. Required File Updates：12分
 
@@ -30,18 +30,18 @@
 | Example，1分 | 完整CLSP训练example、MLP配置example及分析入口 |
 | Tests，3分 | Dataset/Task、Model、训练辅助和分析测试 |
 
-记录基点到当前代码提交29c5287包含35个贡献变更文件。论文复现说明、实验参数、测量值和findings与代码一并保存在fork。课程综合报告位于独立分支，不属于代码贡献分支。
+记录基点到当前代码提交4558738包含37个贡献变更文件。论文复现说明、实验参数、测量值和findings与代码一并保存在fork。课程综合报告位于独立分支，不属于代码贡献分支。
 
 ## 3. Test Cases：11分
 
 | 子项 | 设计与实际验证 |
 |---|---|
 | 小型合成数据，2分 | 四名虚拟参与者、临时CSV、最小模型张量；不用真实数据或下载BERT |
-| 运行速度，2分 | 最近套件47项＋3个subtests通过，14.82秒含启动；最慢call0.26秒、setup0.68秒 |
+| 运行速度，2分 | 最近套件56项＋3个subtests通过，6.41秒含启动；最慢call0.15秒、setup0.37秒 |
 | 临时目录和清理，1分 | fixture使用临时目录，包含setup失败时的清理验证 |
 | 覆盖范围，6分 | 加载/事件/Task特征标签、缺失/重复/无标签、forward/gradient、probe冻结、checkpoint、split/normalization、bootstrap/AUC分解及数据/cache回归 |
 
-结果中有一条依赖更新提示。测试支持软件按预期处理输入和计算，不是模型预测有效性的证明。Sphinx完整构建、多worker执行尚未验证。
+结果中有一条依赖更新提示。测试支持软件按预期处理输入和计算，不是模型预测有效性的证明。三个贡献API页面已通过warnings-as-errors的独立Sphinx构建；全站构建和多worker执行尚未验证。
 
 ## 4. Ablation Study / Example Usage：5分
 
@@ -98,7 +98,7 @@ Dataset、Task、Model、文档和测试均包含在代码贡献中。完整exam
 
 - [完整研究报告](README.md)
 - [贡献README](../examples/wearable/README.md)
-- [完整训练example](https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/wearable/lifesnaps_stressdetection_wearable_clsp.py)
+- [完整训练example](https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/lifesnaps_stressdetection_wearable_clsp.py)
 - [MLP实验设置与findings](../examples/wearable/lifesnaps_stressdetection_findings.md)
 - [目标函数对照](../examples/wearable/lifesnaps_objective_ablation.md)
 - [日历、文本与AUC分析findings](../examples/wearable/lifesnaps_proposal_findings.md)

@@ -61,9 +61,9 @@ Task的监督模式产生完整、有标签的日期；预训练模式包含完�
 
 ### 3.4 完整训练与评估
 
-[完整example](https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/wearable/lifesnaps_stressdetection_wearable_clsp.py)实现了原始数据→事件→Task样本→参与者划分→训练集预处理→真实文字/BERT配对→对比预训练→冻结probe→fine-tune→留出评估。分类checkpoint由验证集指标选择，保存恢复后的预测经过一致性检查。监督基线使用相同的多模态结构，从头学习压力分类。
+[完整example](https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/lifesnaps_stressdetection_wearable_clsp.py)实现了原始数据→事件→Task样本→参与者划分→训练集预处理→真实文字/BERT配对→对比预训练→冻结probe→fine-tune→留出评估。分类checkpoint由验证集指标选择，保存恢复后的预测经过一致性检查。监督基线使用相同的多模态结构，从头学习压力分类。
 
-这条流程已经在真实LifeSnaps数据上运行，相关目标和文字控制共完成15次CLSP训练。合成示例则提供无真实数据或BERT下载的短流程验证，其随机文字向量只用于检查软件链路。另一个[MLP example](../examples/wearable/lifesnaps_stressdetection_mlp.py)使用现有PyHealth MLP完成15次特征与Task配置实验，直接检验新Dataset/Task在已有模型中的可用性。
+这条流程已经在真实LifeSnaps数据上运行，相关目标和文字控制共完成15次CLSP训练。合成示例则提供无真实数据或BERT下载的短流程验证，其随机文字向量只用于检查软件链路。另一个[MLP example](https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/lifesnaps_stressdetection_mlp.py)使用现有PyHealth MLP完成15次特征与Task配置实验，直接检验新Dataset/Task在已有模型中的可用性。
 
 完整模型流程提供了工程上的复用能力；真实实验是否支持预训练收益，则由后续数值比较回答。
 
@@ -246,7 +246,7 @@ Overall AUC = (Nwithin × AUCwithin + Nbetween × AUCbetween)
 
 Ablation Study / Example Usage部分包含可运行的MLP配置实验、CLSP目标和文字控制、固定权重日历干预，以及分析入口和无身份信息的汇总结果。配置变化、数值比较和findings一起保存在贡献中，形成了从实验代码到结论的可追踪记录。MLP实验对应Dataset/Task的特征配置要求；CLSP实验提供模型机制控制，并未将其描述为学习率或隐藏维度的网格搜索。
 
-当前代码分支包含35个相对记录基点的贡献变更文件，已经推送到个人fork。提交说明已整理作者、论文、贡献类型、文件说明和验证结果，正式上游PR尚未创建。因此，现有证据体现的是实现、文档、测试和实验成果，PR发布与外部CI/审查仍是独立的交付环节。Option 4的额外学分取决于课程对完整性与novelty的最终评定。
+当前代码分支包含37个相对记录基点的贡献变更文件，已经推送到个人fork。提交说明已整理作者、论文、贡献类型、文件说明和验证结果，正式上游PR尚未创建。因此，现有证据体现的是实现、文档、测试和实验成果，PR发布与外部CI/审查仍是独立的交付环节。Option 4的额外学分取决于课程对完整性与novelty的最终评定。
 
 ## 10. 测试设计与验证结果
 
@@ -254,7 +254,7 @@ Ablation Study / Example Usage部分包含可运行的MLP配置实验、CLSP目�
 
 模型测试使用小型随机张量检查forward、loss、输出形状和梯度，验证三种对比目标的公式与梯度、probe阶段的参数和BatchNorm冻结，以及checkpoint恢复和Trainer单步训练。辅助测试检查参与者划分、训练集预处理、日期间隔、fallback和常量通道统计；分析测试将AUC分解与手算结果比较，将bootstrap实现与显式参与者重采样比较。共享数据加载和缓存路径也包含回归检查。
 
-最近的相关测试套件记录为47项测试和3个子测试通过，总耗时14.82秒，另有一条依赖更新提示。最慢单项call为0.26秒，setup为0.68秒；Dataset的lint、format、命名和行宽检查也通过。全量Sphinx构建和多worker执行尚未验证。这些结果支持实现的预期行为，模型的预测效果则由前述真实数据实验评价。
+最近的相关测试套件记录为56项测试和3个子测试通过，总耗时6.41秒，另有一条依赖更新提示。最慢单项call为0.15秒，setup为0.37秒；Dataset的lint、format、命名和行宽检查也通过。三个贡献API页面通过了warnings-as-errors的独立Sphinx构建；全站构建和多worker执行尚未验证。这些结果支持实现的预期行为，模型的预测效果则由前述真实数据实验评价。
 
 ## 11. 讨论与结论
 

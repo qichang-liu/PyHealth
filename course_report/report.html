@@ -45,8 +45,8 @@ li{margin:.4rem 0}pre{overflow:auto;background:#eef3f7;padding:16px;line-height:
 <p><a href="https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/pyhealth/models/wearable_clsp.py">WearableCLSP</a>继承BaseModel，包含sensor Transformer、context残差编码器、融合与投影层、压力分类头。监督阶段返回预测概率，并在提供标签时计算分类loss；预训练阶段对齐多模态表示与外部文字embedding，计算对比loss。模型还实现了冻结probe、fine-tune和checkpoint保存恢复。</p>
 <p>我们的模型贡献对应论文的多模态文字对齐方法。Transformer、残差网络和BERT是组成模块；贡献在于将其组合、训练目标与阶段行为接入PyHealth。原算法归于论文作者，作者代码曾作为行为参考。复现中发现的soft-target梯度差异已被修正：默认reference保留目标梯度，stop_gradient与one_hot作为明确对照；loss、梯度和旧checkpoint行为都有对应测试。该修正限于目标梯度，其他预处理和协议差异仍保留在结果解释中。</p>
 <h3 id="section-8">3.4 完整训练与评估</h3>
-<p><a href="https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/wearable/lifesnaps_stressdetection_wearable_clsp.py">完整example</a>实现了原始数据→事件→Task样本→参与者划分→训练集预处理→真实文字/BERT配对→对比预训练→冻结probe→fine-tune→留出评估。分类checkpoint由验证集指标选择，保存恢复后的预测经过一致性检查。监督基线使用相同的多模态结构，从头学习压力分类。</p>
-<p>这条流程已经在真实LifeSnaps数据上运行，相关目标和文字控制共完成15次CLSP训练。合成示例则提供无真实数据或BERT下载的短流程验证，其随机文字向量只用于检查软件链路。另一个<a href="../examples/wearable/lifesnaps_stressdetection_mlp.py">MLP example</a>使用现有PyHealth MLP完成15次特征与Task配置实验，直接检验新Dataset/Task在已有模型中的可用性。</p>
+<p><a href="https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/lifesnaps_stressdetection_wearable_clsp.py">完整example</a>实现了原始数据→事件→Task样本→参与者划分→训练集预处理→真实文字/BERT配对→对比预训练→冻结probe→fine-tune→留出评估。分类checkpoint由验证集指标选择，保存恢复后的预测经过一致性检查。监督基线使用相同的多模态结构，从头学习压力分类。</p>
+<p>这条流程已经在真实LifeSnaps数据上运行，相关目标和文字控制共完成15次CLSP训练。合成示例则提供无真实数据或BERT下载的短流程验证，其随机文字向量只用于检查软件链路。另一个<a href="https://github.com/qichang-liu/PyHealth/blob/lifesnaps-stress-detection/examples/lifesnaps_stressdetection_mlp.py">MLP example</a>使用现有PyHealth MLP完成15次特征与Task配置实验，直接检验新Dataset/Task在已有模型中的可用性。</p>
 <p>完整模型流程提供了工程上的复用能力；真实实验是否支持预训练收益，则由后续数值比较回答。</p>
 <h2 id="section-9">4. 实验协议与主要复现结果</h2>
 <p>我们有两条实验线。独立repro追踪两数据集的论文复现；PyHealth example验证库内完整流程、受试者留出和新增消融。两条线回答的问题不同。</p>
@@ -169,11 +169,11 @@ Overall AUC = (Nwithin × AUCwithin + Nbetween × AUCbetween)
 <p>除核心实现外，我们补齐了Dataset、Task和Model的公开导出、各自的API RST文档及目录索引，并为example提供运行配置、实验设置和实测findings。Docstrings说明参数、输入输出、异常与使用方式，方法保留类型标注。<a href="../examples/wearable/README.md">项目README</a>串联环境配置、组件说明、合成示例、真实训练和结果分析。这些产物对应Required File Updates以及Core Implementation中的文档和代码质量要求。</p>
 <p>实现采用独立的数据准备、样本构造、模型计算、训练辅助和结果分析模块。贡献Python文件经过针对性的Ruff lint与format检查；Dataset的行长与命名规则检查也通过，最长行为87字符。为处理单worker环境的本地端口限制，我们在BaseDataset中接入同步事件转换路径，同时保留原多worker路径。相关共享数据和缓存行为经过回归测试，多worker执行与全量Sphinx构建尚未验证。</p>
 <p>Ablation Study / Example Usage部分包含可运行的MLP配置实验、CLSP目标和文字控制、固定权重日历干预，以及分析入口和无身份信息的汇总结果。配置变化、数值比较和findings一起保存在贡献中，形成了从实验代码到结论的可追踪记录。MLP实验对应Dataset/Task的特征配置要求；CLSP实验提供模型机制控制，并未将其描述为学习率或隐藏维度的网格搜索。</p>
-<p>当前代码分支包含35个相对记录基点的贡献变更文件，已经推送到个人fork。提交说明已整理作者、论文、贡献类型、文件说明和验证结果，正式上游PR尚未创建。因此，现有证据体现的是实现、文档、测试和实验成果，PR发布与外部CI/审查仍是独立的交付环节。Option 4的额外学分取决于课程对完整性与novelty的最终评定。</p>
+<p>当前代码分支包含37个相对记录基点的贡献变更文件，已经推送到个人fork。提交说明已整理作者、论文、贡献类型、文件说明和验证结果，正式上游PR尚未创建。因此，现有证据体现的是实现、文档、测试和实验成果，PR发布与外部CI/审查仍是独立的交付环节。Option 4的额外学分取决于课程对完整性与novelty的最终评定。</p>
 <h2 id="section-27">10. 测试设计与验证结果</h2>
 <p>我们通过合成数据测试检查数据处理、模型计算和分析方法的实现行为。Dataset/Task测试构造了四名虚拟参与者，包含完整天、23小时不完整天、重复小时、缺失值和无标签日。测试在真实CSV读取与事件转换路径上核验了3个监督样本、4个预训练日，以及标签、时间、输入形状和特征排除规则。</p>
 <p>模型测试使用小型随机张量检查forward、loss、输出形状和梯度，验证三种对比目标的公式与梯度、probe阶段的参数和BatchNorm冻结，以及checkpoint恢复和Trainer单步训练。辅助测试检查参与者划分、训练集预处理、日期间隔、fallback和常量通道统计；分析测试将AUC分解与手算结果比较，将bootstrap实现与显式参与者重采样比较。共享数据加载和缓存路径也包含回归检查。</p>
-<p>最近的相关测试套件记录为47项测试和3个子测试通过，总耗时14.82秒，另有一条依赖更新提示。最慢单项call为0.26秒，setup为0.68秒；Dataset的lint、format、命名和行宽检查也通过。全量Sphinx构建和多worker执行尚未验证。这些结果支持实现的预期行为，模型的预测效果则由前述真实数据实验评价。</p>
+<p>最近的相关测试套件记录为56项测试和3个子测试通过，总耗时6.41秒，另有一条依赖更新提示。最慢单项call为0.15秒，setup为0.37秒；Dataset的lint、format、命名和行宽检查也通过。三个贡献API页面通过了warnings-as-errors的独立Sphinx构建；全站构建和多worker执行尚未验证。这些结果支持实现的预期行为，模型的预测效果则由前述真实数据实验评价。</p>
 <h2 id="section-28">11. 讨论与结论</h2>
 <p>这项工作的主要产出是一个可运行、经过测试的PyHealth多模态压力检测流程，以及一组围绕机制和使用条件展开的实测分析。独立复现中的CLSP没有稳定超过监督基线；受试者留出的PyHealth实验也呈现较大的跨seed波动。因此，数值上的接近或一次配置的领先，都不足以建立普遍的预训练收益。</p>
 <p>三个核心分析进一步限定了结果的含义。日历干预没有观察到稳定的单调性能下降，也未显示CLSP更抗旧context；文本对照没有建立预训练BERT相对随机冻结编码器的稳定优势；AUC分解显示总体指标的大部分配对来自不同参与者，对个人每日变化的证据仍然有限。这些发现没有否定原方法在其他预算、划分或实现下的潜力，而是界定了当前实验能够支持的结论。</p>
